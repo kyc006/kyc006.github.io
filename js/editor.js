@@ -21,9 +21,15 @@
   var state = { site: clone(DEFAULT_SITE), assets: {} };
   var draftLoaded = false;
   var openGroups = new Set(["basic", "theme", "hero", "widgets"]);
+  var searchQuery = "";
+  var searchingNow = false;
+  var skipOpenSync = false;
   var currentSidebarScroll = 0;
   var pendingUpload = null;
   var autosaveTimer = null;
+  var previewTimer = null;
+  var pendingPreviewScroll = 0;
+  var previewReloadMode = "";
   var toastTimer = null;
   var publishing = false;
 
@@ -140,16 +146,28 @@
     toastTimer = setTimeout(function () { els.toast.classList.remove("is-visible"); }, 2600);
   }
 
-  function reloadPreview() {
+  function reloadPreview(mode) {
     if (!els.preview) return;
+    try { pendingPreviewScroll = els.preview.contentWindow.scrollY || 0; } catch (e) { pendingPreviewScroll = 0; }
+    previewReloadMode = mode || "manual";
     els.preview.src = "index.html?preview=" + Date.now();
+  }
+
+  function schedulePreviewReload(delay) {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () {
+      if (els.preview) reloadPreview("auto");
+    }, delay == null ? 450 : delay);
   }
 
   function scheduleAutosave() {
     setStatus("有未保存的修改…");
     clearTimeout(autosaveTimer);
     autosaveTimer = setTimeout(function () {
-      if (persistDraft()) setStatus("草稿已自动保存（点「保存并预览」刷新右侧）");
+      if (persistDraft()) {
+        setStatus("已自动保存，正在刷新预览…");
+        schedulePreviewReload(450);
+      }
     }, 700);
   }
 
@@ -249,9 +267,9 @@
     var src = resolveAsset(val);
     return (
       '<div class="ed-upload ed-field ed-field--wide">' +
-        '<div class="ed-upload__preview ed-upload__preview--image">' +
+        '<button type="button" class="ed-upload__preview ed-upload__preview--image" data-action="upload" data-upload-path="' + esc(path) + '" data-upload-kind="image" title="点击上传图片" aria-label="上传图片">' +
           (val && isImagePath(val) ? '<img src="' + esc(src) + '" alt="" />' : '<span>无图</span>') +
-        "</div>" +
+        "</button>" +
         '<div class="ed-upload__body">' +
           '<span class="ed-label">' + esc(label) + "</span>" +
           (hint ? '<small class="ed-hint">' + esc(hint) + "</small>" : "") +
@@ -430,10 +448,15 @@
   function widgetsBody() {
     var w = state.site.widgets || {};
     return [
-      subHead("小挂件", "首页的四个小组件：此刻 / 天气 / GitHub / 一句。不想要的可以单独关掉。"),
+      subHead("小挂件", "首页的五个小组件：今年 / 此刻 / 天气 / GitHub / 一句。不想要的可以单独关掉。"),
       field("小挂件区块介绍", "widgets.intro", { placeholder: "会自己更新的一点小东西" }),
       subCard(
-        subHead("1 · 此刻（时钟与问候）", "不需要任何设置，自动显示访客本地时间") +
+        subHead("0 · 今年进度（自动计算）", "一条横跨整行的进度条，自动显示今年已过的百分比与剩余天数") +
+        checkField("显示今年进度", "widgets.progress.show") +
+        field("小标签", "widgets.progress.label", { placeholder: "今年" })
+      ),
+      subCard(
+        subHead("1 · 此刻（时间罗盘）", "不需要任何设置，自动显示访客本地时间与 24 小时进度") +
         checkField("显示此刻", "widgets.clock.show") +
         field("小标签", "widgets.clock.label", { placeholder: "此刻" })
       ),
@@ -734,31 +757,52 @@
   function renderGroups() {
     if (!els.groups) return;
     if (els.panel) currentSidebarScroll = els.panel.scrollTop;
+    var q = String(searchQuery || "").trim().toLowerCase();
     var openNow = {};
     els.groups.querySelectorAll("details.ed-group[open]").forEach(function (d) { openNow[d.dataset.group] = true; });
-    if (Object.keys(openNow).length) {
+    if (!q && !skipOpenSync && !searchingNow && Object.keys(openNow).length) {
       openGroups = new Set(Object.keys(openNow));
     }
 
-    var quicknav = '<nav class="ed-quicknav" aria-label="编辑分区">' + GROUP_DEFS.map(function (g) {
-      return '<button type="button" class="ed-chip" data-scroll-group="' + g.id + '">' + esc(g.title) + "</button>";
+    var entries = GROUP_DEFS.map(function (g) {
+      return { def: g, body: g.body() };
+    });
+    if (q) {
+      entries = entries.filter(function (entry) {
+        var hay = (entry.def.title + " " + entry.def.meta + " " + entry.body).toLowerCase();
+        return hay.indexOf(q) > -1;
+      });
+    }
+
+    var quicknav = '<nav class="ed-quicknav" aria-label="编辑分区">' + entries.map(function (entry) {
+      return '<button type="button" class="ed-chip" data-scroll-group="' + entry.def.id + '">' + esc(entry.def.title) + "</button>";
     }).join("") + "</nav>";
 
-    var groupsHtml = GROUP_DEFS.map(function (g) {
-      var open = openGroups.has(g.id) ? " open" : "";
+    var groupsHtml = entries.map(function (entry) {
+      var g = entry.def;
+      var open = (q || openGroups.has(g.id)) ? " open" : "";
       return (
         '<details class="ed-group" data-group="' + g.id + '"' + open + ">" +
           '<summary class="ed-group__summary">' +
             '<span class="ed-group__title">' + esc(g.title) + "</span>" +
             '<span class="ed-group__meta">' + esc(g.meta) + "</span>" +
           "</summary>" +
-          '<div class="ed-group__body">' + g.body() + "</div>" +
+          '<div class="ed-group__body">' + entry.body + "</div>" +
         "</details>"
       );
     }).join("");
 
-    els.groups.innerHTML = quicknav + groupsHtml;
-    if (els.panel) els.panel.scrollTop = currentSidebarScroll;
+    var resultNote = "";
+    if (q) {
+      resultNote = entries.length
+        ? '<p class="ed-hint ed-hint--pad">找到 ' + entries.length + ' 个相关分组（已自动展开）</p>'
+        : '<p class="ed-empty ed-empty--search">没有找到「' + esc(searchQuery.trim()) + '」相关的设置，换个词试试。</p>';
+    }
+
+    els.groups.innerHTML = quicknav + resultNote + groupsHtml;
+    if (els.panel) els.panel.scrollTop = q ? 0 : currentSidebarScroll;
+    searchingNow = !!q;
+    skipOpenSync = false;
   }
 
   /* ------------------------------------------------------------------ */
@@ -906,7 +950,10 @@
       var assetPath = "assets/uploads/" + safeBaseName(file.name) + "-" + Date.now().toString(36) + "." + ext;
       state.assets[assetPath] = dataUrl;
       setPath(state.site, targetPath, assetPath);
-      if (persistDraft()) setStatus("已上传并保存草稿，点「保存并预览」刷新右侧");
+      if (persistDraft()) {
+        setStatus("已上传并保存，正在刷新预览…");
+        schedulePreviewReload(250);
+      }
       renderGroups();
       toast("已保存到 assets/uploads/");
     }).catch(function (err) {
@@ -1179,6 +1226,47 @@
     })();
   }
 
+  function saveAndPreview() {
+    clearTimeout(autosaveTimer);
+    clearTimeout(previewTimer);
+    if (persistDraft()) {
+      reloadPreview("manual");
+      setStatus("已保存并刷新右侧预览");
+      toast("草稿已保存，右侧预览正在刷新");
+    }
+  }
+
+  function handleShortcut(e) {
+    var mod = e.metaKey || e.ctrlKey;
+    if (e.key === "Escape" && !els.publishModal.hidden) { closePublishModal(); return; }
+    if (mod && !els.publishModal.hidden) return;
+    if (!mod && !e.altKey && e.key === "/") {
+      var target = e.target;
+      var tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+      if (tag !== "input" && tag !== "textarea" && tag !== "select" && !(target && target.isContentEditable)) {
+        e.preventDefault();
+        if (els.search) { els.search.focus(); els.search.select(); }
+        return;
+      }
+    }
+    if (mod && (e.key === "s" || e.key === "S")) {
+      e.preventDefault();
+      saveAndPreview();
+      return;
+    }
+    if (mod && e.key === "Enter") {
+      e.preventDefault();
+      openPublishModal();
+      return;
+    }
+    if (e.key === "Escape" && els.search && document.activeElement === els.search && els.search.value) {
+      els.search.value = "";
+      searchQuery = "";
+      if (els.searchClear) els.searchClear.hidden = true;
+      renderGroups();
+    }
+  }
+
   /* ------------------------------------------------------------------ */
   /* 事件绑定                                                            */
   /* ------------------------------------------------------------------ */
@@ -1238,13 +1326,7 @@
     });
 
     // Toolbar
-    els.save.addEventListener("click", function () {
-      if (persistDraft()) {
-        reloadPreview();
-        setStatus("已保存并刷新右侧预览");
-        toast("草稿已保存，右侧预览正在刷新");
-      }
-    });
+    els.save.addEventListener("click", saveAndPreview);
     els.reset.addEventListener("click", resetDraft);
     els.exportConfig.addEventListener("click", exportConfig);
     els.exportBackup.addEventListener("click", exportBackup);
@@ -1253,15 +1335,49 @@
       if (els.importFile.files && els.importFile.files[0]) importBackupFile(els.importFile.files[0]);
     });
 
+    // Search, expand/collapse
+    var searchTimer = null;
+    if (els.search) {
+      els.search.addEventListener("input", function () {
+        searchQuery = els.search.value;
+        if (els.searchClear) els.searchClear.hidden = !searchQuery;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          if (els.panel) els.panel.scrollTop = 0;
+          renderGroups();
+        }, 90);
+      });
+    }
+    if (els.searchClear) {
+      els.searchClear.addEventListener("click", function () {
+        if (!els.search) return;
+        els.search.value = "";
+        searchQuery = "";
+        els.searchClear.hidden = true;
+        renderGroups();
+        els.search.focus();
+      });
+    }
+    function setAllGroups(open) {
+      openGroups = new Set(open ? GROUP_DEFS.map(function (g) { return g.id; }) : []);
+      skipOpenSync = true;
+      if (searchQuery) {
+        searchQuery = "";
+        if (els.search) els.search.value = "";
+        if (els.searchClear) els.searchClear.hidden = true;
+      }
+      renderGroups();
+    }
+    if (els.expandAll) els.expandAll.addEventListener("click", function () { setAllGroups(true); });
+    if (els.collapseAll) els.collapseAll.addEventListener("click", function () { setAllGroups(false); });
+
     // Publish modal
     els.publishOpen.addEventListener("click", openPublishModal);
     els.publishModal.addEventListener("click", function (e) {
       if (e.target.closest("[data-close-modal]")) closePublishModal();
     });
     els.publishGo.addEventListener("click", publishToGitHub);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !els.publishModal.hidden) closePublishModal();
-    });
+    document.addEventListener("keydown", handleShortcut);
 
     // Mobile view toggle
     if (els.toggleView) {
@@ -1289,6 +1405,10 @@
       importBackup: $("ed-import-backup"),
       importFile: $("ed-import-file"),
       fileInput: $("ed-file-picker"),
+      search: $("ed-search"),
+      searchClear: $("ed-search-clear"),
+      expandAll: $("ed-expand-all"),
+      collapseAll: $("ed-collapse-all"),
       publishOpen: $("ed-publish-open"),
       publishModal: $("ed-publish-modal"),
       publishGo: $("ed-publish-go"),
@@ -1304,6 +1424,18 @@
     loadDraft();
     renderGroups();
     bindEvents();
+    if (els.preview) {
+      els.preview.addEventListener("load", function () {
+        if (pendingPreviewScroll) {
+          try { els.preview.contentWindow.scrollTo(0, pendingPreviewScroll); } catch (e) {}
+          pendingPreviewScroll = 0;
+        }
+        if (previewReloadMode === "auto") {
+          setStatus("草稿已自动保存 · 预览已更新");
+        }
+        previewReloadMode = "";
+      });
+    }
     setStatus(draftLoaded ? "正在预览本地草稿" : "正在使用 config.js（尚未保存草稿）");
   }
 
