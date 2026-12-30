@@ -50,6 +50,8 @@ python -m http.server 8765
 
 仓库名为 `kyc006.github.io`，`main` 分支根目录的 `index.html` 就是入口，GitHub Pages 直接托管该静态站点，不需要构建命令。
 
+仓库包含一个常驻部署工作流 `.github/workflows/deploy.yml`：每次推送到 `main`（或手动触发）都会自动把站点发布到 GitHub Pages。因此以后直接在 GitHub 网页编辑 `index.html` 并提交到 `main`，线上站点就会自动更新，不需要本地构建。
+
 ## 如何继续修改
 
 - **改颜色 / 字体 / 圆角**：编辑 `index.html` 顶部的 `:root` CSS 变量。
@@ -62,7 +64,8 @@ python -m http.server 8765
 
 ```text
 .
-├── index.html   # 单文件站点：结构、样式、交互脚本全部内联
-├── README.md    # 项目说明
-└── .nojekyll    # 告诉 GitHub Pages 不做 Jekyll 处理
+├── index.html                    # 单文件站点：结构、样式、交互脚本全部内联
+├── README.md                     # 项目说明
+├── .nojekyll                     # 告诉 GitHub Pages 不做 Jekyll 处理
+└── .github/workflows/deploy.yml  # 推送到 main 时自动部署到 GitHub Pages
 ```
