@@ -64,7 +64,8 @@ python -m http.server 8765 --bind 127.0.0.1
 | `index.html` | 唯一页面：顶部信息 + 随手写输入框（含模块选择） + 时间线 + 设置弹窗 |
 | `css/journal.css` | 基础样式（暖纸色 + 墨绿，深色/浅色、响应式） |
 | `css/modules.css` | 模块选择/筛选/分组、GitHub 自动更新状态等追加样式 |
-| `js/journal.js` | 全部逻辑：IndexedDB 草稿、媒体压缩、模块与时间线渲染、内联编辑、GitHub 自动更新、备份导入导出 |
+| `js/journal.js` | 启动加载器：加载并解压 `js/journal-v4.b64.txt` 后启动页面；可读源码在本地 `js/journal.source.js` |
+| `js/journal-v4.b64.txt` | v4 页面逻辑脚本包（gzip + base64，由可读源码压缩生成） |
 | `data/journal.json` | 线上公开数据（初始为空白模板） |
 | `assets/journal/` | 发布后上传的照片和文件（首次发布时自动创建） |
 | `editor.html` | 旧版可视化编辑器已停用，打开会自动跳到首页并进入写一条 |
