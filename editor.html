@@ -25,9 +25,21 @@
 
   <main class="ed-layout">
     <aside class="ed-panel" id="ed-panel">
+      <div class="ed-panel-head">
+        <div class="ed-searchbar">
+          <svg class="ed-searchbar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="ed-search-input" id="ed-search" type="search" placeholder="搜索设置：天气、GitHub、照片…" autocomplete="off" spellcheck="false" aria-label="搜索设置" />
+          <button type="button" class="ed-search-clear" id="ed-search-clear" hidden>清除</button>
+        </div>
+        <div class="ed-tools-row">
+          <button type="button" class="ed-linkbtn" id="ed-expand-all">全部展开</button>
+          <button type="button" class="ed-linkbtn" id="ed-collapse-all">全部收起</button>
+          <span class="ed-kbd-hint"><kbd>/</kbd> 搜索 · <kbd>Ctrl/⌘</kbd>+<kbd>S</kbd> 保存预览 · <kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> 发布</span>
+        </div>
+      </div>
       <div class="ed-intro-card">
         <strong>所有东西都可以在这里改</strong>
-        <p>左侧修改文字、开关区块、上传图片或文件；点“保存并预览”查看效果。满意后点“发布到 GitHub”。内容会先存在本机草稿里，不会影响访客看到的线上页面，直到你点击发布。</p>
+        <p>左侧修改文字、开关区块、上传图片或文件，约 1 秒后右侧自动刷新预览；也可以按 Ctrl/⌘+S 立即刷新。满意后点“发布到 GitHub”。内容会先存在本机草稿里，不会影响访客看到的线上页面，直到你点击发布。</p>
         <div class="ed-quick-actions">
           <button type="button" class="ed-linkbtn" id="ed-export-config">导出 config.js</button>
           <button type="button" class="ed-linkbtn" id="ed-export-backup">导出完整备份</button>

@@ -18,7 +18,7 @@ const SITE = {
 
   /* ===== 1. 外观 =================================================== */
   theme: {
-    palette: "mono",        // 配色："slate" | "forest" | "sunset" | "violet" | "rose" | "ocean" | "mono"
+    palette: "slate",       // 配色："slate" | "forest" | "sunset" | "violet" | "rose" | "ocean" | "mono"
     style: "soft",          // 形状："soft"（圆角柔和）| "flat"（扁平编辑风）
     defaultMode: "auto",    // 默认明暗："auto"（跟随系统）| "light" | "dark"
     font: "system",         // "system" 或 Google 字体名，例如 "Inter"
@@ -99,6 +99,10 @@ const SITE = {
   /* ===== 7. 小挂件（实时更新的小组件） ============================ */
   widgets: {
     intro: "会自己更新的一点小东西",
+    progress: {
+      show: true,
+      label: "今年",
+    },
     clock: {
       show: true,
       label: "此刻",
