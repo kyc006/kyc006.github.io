@@ -1,0 +1,308 @@
+/* ============================================================
+   模块 / 自动更新 追加样式（叠加在 journal.css 之后）
+   ============================================================ */
+
+/* ---------- 顶栏同步状态 ---------- */
+.dirty-pill.is-sync {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent-soft) 78%, transparent);
+  color: var(--accent-ink);
+}
+.dirty-pill.is-sync .dirty-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.dirty-pill.is-error {
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.dirty-pill.is-error .dirty-dot {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+/* ---------- 输入框：模块选择 ---------- */
+.composer__row--module { align-items: flex-start; }
+.module-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.module-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+.module-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.module-pill:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.module-pill.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+.module-pill:active { transform: scale(0.97); }
+.module-add input { width: 74px; }
+
+/* ---------- 时间线：模块筛选 ---------- */
+.module-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.module-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 35px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.module-chip small {
+  font-size: 0.68rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.module-chip:hover {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.module-chip.is-active {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.module-chip.is-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.module-filters + .tag-filters {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+
+/* ---------- 时间线：按模块分组 ---------- */
+.timeline { padding-top: 4px; }
+.timeline:not(.is-empty)::before { display: none !important; }
+.timeline.is-empty { padding-top: 0; }
+
+.module-group {
+  position: relative;
+  margin-top: 30px;
+}
+.module-group:first-child { margin-top: 14px; }
+
+.module-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  margin: 0 0 2px;
+}
+.module-head__ico {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.module-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.14rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.module-head__meta {
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.module-head__line {
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.module-body {
+  position: relative;
+  padding-left: 24px;
+}
+.module-body::before {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 12px;
+  bottom: 20px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--line-strong), var(--line) 72%, transparent);
+}
+.module-body .day-group {
+  padding-left: 0;
+  margin-top: 16px;
+}
+.module-body .day-group:first-child { margin-top: 10px; }
+.module-body .day-head { margin-bottom: 10px; }
+.module-body .day-head::before {
+  left: -23.5px;
+  transform: none;
+}
+
+/* ---------- 设置：GitHub 自动更新 ---------- */
+.gh-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  margin-bottom: 11px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.gh-status.is-connected {
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  background: color-mix(in srgb, var(--accent-soft) 58%, transparent);
+}
+.gh-status__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.gh-status.is-connected .gh-status__dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.gh-status__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.gh-status__text strong { font-size: 0.86rem; font-weight: 600; color: var(--ink); }
+.gh-status__text span { font-size: 0.78rem; line-height: 1.6; color: var(--ink-2); }
+
+.publish-summary.is-error {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+  color: var(--danger);
+}
+.publish-summary.is-error strong { color: var(--danger); }
+.gh-connect-actions { margin-top: 12px; }
+
+/* ---------- 设置：模块管理 ---------- */
+.module-manage-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.module-manage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 31px;
+  padding: 0 4px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.module-manage-chip small {
+  font-size: 0.66rem;
+  color: var(--ink-3);
+  margin-left: 2px;
+}
+.module-manage-chip button {
+  width: 23px;
+  height: 23px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.module-manage-chip button:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.module-manage-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 11px;
+}
+.module-manage-add .input { flex: 1; min-width: 0; }
+.module-manage-add .btn { flex: none; height: 38px; padding: 0 14px; }
+
+@media (max-width: 640px) {
+  .module-head { gap: 7px; }
+  .module-head__ico { width: 25px; height: 25px; border-radius: 8px; font-size: 0.8rem; }
+  .module-head h2 { font-size: 1.02rem; }
+  .module-head__meta { font-size: 0.68rem; }
+  .module-group { margin-top: 26px; }
+  .module-group:first-child { margin-top: 10px; }
+  .module-body { padding-left: 22px; }
+  .module-body::before { left: 3.5px; }
+  .module-body .day-group { padding-left: 0; margin-top: 14px; }
+  .module-body .day-head::before { left: -21.5px; transform: none; }
+  .module-chip { height: 32px; padding: 0 11px; font-size: 0.8rem; }
+  .module-pill { height: 29px; padding: 0 11px; font-size: 0.76rem; }
+  .module-edit-row { width: 100%; }
+  .module-add input { width: 82px; }
+  .module-manage-add { flex-wrap: wrap; }
+}

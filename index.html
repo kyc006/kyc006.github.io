@@ -42,7 +42,8 @@
   <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin />
   <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" />
 
-  <link rel="stylesheet" href="css/journal.css?v=3" />
+  <link rel="stylesheet" href="css/journal.css?v=4" />
+  <link rel="stylesheet" href="css/modules.css?v=4" />
 </head>
 
 <body>
@@ -86,9 +87,9 @@
     <!-- 编辑模式提示 -->
     <div id="edit-banner" class="edit-banner" hidden>
       <span class="edit-banner__dot" aria-hidden="true"></span>
-      <span class="edit-banner__text">编辑模式 · 点名字或签名可以直接改 · 改动先存在这台设备</span>
+      <span id="edit-banner-text" class="edit-banner__text">编辑模式 · 点名字或签名可以直接改 · 改动先存在这台设备</span>
       <span class="spacer"></span>
-      <button id="btn-banner-publish" class="linkbtn linkbtn--strong" type="button" hidden>去发布</button>
+      <button id="btn-banner-publish" class="linkbtn linkbtn--strong" type="button" hidden>去连接</button>
       <button id="btn-done-edit" class="linkbtn" type="button">完成</button>
     </div>
 
@@ -138,6 +139,17 @@
 
         <div id="cp-media" class="cp-media" hidden></div>
 
+        <div class="composer__row composer__row--module">
+          <span class="mini-label">模块</span>
+          <div class="module-edit-row">
+            <div id="cp-modules" class="module-picker" role="group" aria-label="选择记录模块"></div>
+            <div class="tag-add module-add">
+              <input id="cp-module-input" type="text" maxlength="12" placeholder="新模块…" aria-label="添加新模块" autocomplete="off" />
+              <button type="button" id="cp-module-add" aria-label="添加模块">＋</button>
+            </div>
+          </div>
+        </div>
+
         <div class="composer__row">
           <span class="mini-label">心情</span>
           <div id="cp-moods" class="mood-row" role="group" aria-label="选择心情"></div>
@@ -176,16 +188,17 @@
       </form>
     </section>
 
-    <!-- 搜索与标签筛选 -->
+    <!-- 搜索、模块与标签筛选 -->
     <section id="feed-tools" class="feed-tools" hidden aria-label="搜索和筛选">
       <div class="feed-tools__top">
         <div class="searchbox">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="search-input" type="search" placeholder="搜一搜记录、标签或文件…（按 /）" aria-label="搜索记录" autocomplete="off" />
+          <input id="search-input" type="search" placeholder="搜一搜记录、模块、标签或文件…（按 /）" aria-label="搜索记录" autocomplete="off" />
           <button id="search-clear" type="button" hidden>清除</button>
         </div>
         <span id="feed-count" class="feed-count"></span>
       </div>
+      <div id="module-filters" class="module-filters" role="group" aria-label="按模块筛选"></div>
       <div id="tag-filters" class="tag-filters" role="group" aria-label="按标签筛选"></div>
     </section>
 
@@ -214,12 +227,13 @@
 
       <div class="modal__body">
         <section class="set-section">
-          <h3>发布到网页</h3>
-          <p class="set-desc">所有修改先保存在这台设备。点发布后，公开的记录和照片会更新到 GitHub Pages，大约 1 分钟后线上生效。</p>
+          <h3>自动更新到网页</h3>
+          <p class="set-desc">连接一次 GitHub 后，每次新增、修改或删除都会<strong>自动更新到网页</strong>，不需要再手动点发布；线上大约 1 分钟后生效。没连接前只保存在这台设备。</p>
+          <div id="gh-status" class="gh-status"></div>
           <div id="publish-summary" class="publish-summary"></div>
 
           <details id="gh-details" class="gh-details">
-            <summary>GitHub 发布配置</summary>
+            <summary id="gh-details-summary">首次连接 GitHub（只需填一次令牌）</summary>
             <div class="form-grid">
               <label class="field">
                 <span>仓库所有者</span>
@@ -234,12 +248,8 @@
                 <input class="input" id="gh-branch" type="text" placeholder="main" />
               </label>
               <label class="field field--wide">
-                <span>GitHub Token（Fine-grained PAT）</span>
+                <span>GitHub Token（Fine-grained PAT，只保存在这个浏览器）</span>
                 <input class="input" id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false" />
-              </label>
-              <label class="check field--wide">
-                <input id="gh-remember" type="checkbox" />
-                <span>在当前浏览器记住令牌 <small>公共电脑请不要勾选</small></span>
               </label>
             </div>
             <details class="token-help">
@@ -248,14 +258,18 @@
                 <li>GitHub 右上角头像 → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>。</li>
                 <li>Repository access 选择 <strong>Only select repositories</strong>，选中这个网站仓库。</li>
                 <li>Repository permissions → <strong>Contents</strong> 选择 <strong>Read and write</strong>。</li>
-                <li>生成后复制 <code>github_pat_...</code>，粘贴到上面。</li>
+                <li>生成后复制 <code>github_pat_...</code>，粘贴到上面，点一次「连接并开启自动更新」。</li>
               </ol>
-              <p>令牌只保存在你的浏览器里，用于直接调用 GitHub API，不会发送到别处。</p>
+              <p>令牌只保存在你的浏览器里，用于直接调用 GitHub API 自动更新网页，不会发送到别处。公共设备用完请点「断开连接」。</p>
             </details>
+            <div class="set-actions set-actions--wrap gh-connect-actions">
+              <button id="btn-connect" class="btn btn--primary" type="button">连接并开启自动更新</button>
+              <button id="btn-disconnect" class="btn btn--ghost" type="button" hidden>断开连接</button>
+            </div>
           </details>
 
           <div class="set-actions">
-            <button id="btn-publish" class="btn btn--primary" type="button">发布到网页</button>
+            <button id="btn-publish" class="btn" type="button" hidden>立即同步一次</button>
             <span id="publish-status" class="publish-status" role="status"></span>
           </div>
         </section>
@@ -271,6 +285,16 @@
         </section>
 
         <section class="set-section">
+          <h3>记录模块</h3>
+          <p class="set-desc">每次记录时选一个模块，时间线会按模块和日期自动分类、排序。已经放过记录的模块要先清空记录才能删除。</p>
+          <div id="module-manage-list" class="module-manage-list"></div>
+          <div class="module-manage-add">
+            <input id="module-manage-input" class="input" type="text" maxlength="12" placeholder="新模块名称，例如：运动" autocomplete="off" />
+            <button id="module-manage-add" class="btn" type="button">添加模块</button>
+          </div>
+        </section>
+
+        <section class="set-section">
           <h3>外观</h3>
           <div class="seg" id="theme-seg" role="group" aria-label="外观">
             <button type="button" data-theme-choice="auto">跟随系统</button>
@@ -281,7 +305,7 @@
 
         <section class="set-section">
           <h3>关于隐私</h3>
-          <p class="set-desc">这是静态网页：<strong>发布出去的内容，知道网址的人都能看到</strong>。没发布的草稿、以及勾选“仅自己可见”的记录只保存在当前浏览器，不会上传。目前没有密码锁；需要的话可以再加一层密码加密。</p>
+          <p class="set-desc">这是静态网页：<strong>发布出去的内容，知道网址的人都能看到</strong>。没发布的草稿、以及勾选“仅自己可见”的记录只保存在当前浏览器，不会上传。连接 GitHub 后，令牌保存在当前浏览器里，只用于自动更新这个仓库；公共设备用完请断开连接。目前没有密码锁；需要的话可以再加一层密码加密。</p>
           <div class="set-actions">
             <button id="btn-exit-edit" class="btn btn--ghost" type="button">退出编辑模式</button>
           </div>
@@ -305,6 +329,6 @@
     <button id="toast-action" type="button" hidden></button>
   </div>
 
-  <script src="js/journal.js?v=3"></script>
+  <script src="js/journal.js?v=4"></script>
 </body>
 </html>
