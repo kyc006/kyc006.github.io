@@ -1,90 +1,310 @@
 <!DOCTYPE html>
 <!--
   ===========================================================================
-  空白个人主页模板 · index.html
+  我的小站 · 一处只属于自己的记录页
   ---------------------------------------------------------------------------
-  你不需要修改这个文件。所有内容都在 config.js 里，也可以用 editor.html
-  可视化编辑、上传图片并发布。
+  不需要改这个文件。点右上角「写一条」就能直接写；点名字、签名也能直接改。
+  内容与照片默认只保存在当前浏览器，确认无误后再到「设置」里发布到 GitHub。
   ===========================================================================
 -->
-<html lang="zh-CN" data-palette="slate" data-style="soft">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-  <!-- 静态站点的安全基线：允许本站脚本 / 样式 / HTTPS 请求与内嵌 iframe -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:; connect-src 'self' https:; frame-src 'self' https:; form-action 'self' https:; upgrade-insecure-requests" />
+  <!-- 静态站点安全基线：允许本站脚本 / 样式、HTTPS 字体与接口、本地 blob 预览 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:; connect-src 'self' https:; frame-src 'self' https:; form-action 'self' https:; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light dark" />
+  <meta name="robots" content="noindex, nofollow" />
 
-  <!-- 浏览器标签页 / 搜索引擎；config.js 加载后也会同步更新 -->
-  <title>你的名字 · 个人主页</title>
-  <meta name="description" content="一个可以自己编辑、自己上传内容的个人主页模板。" />
+  <title>我的小站</title>
+  <meta name="description" content="一处只属于自己的地方，随手记下感受、照片和日子。" />
   <link rel="canonical" href="https://kyc006.github.io/" />
 
-  <!-- 分享卡片 -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="你的名字 · 个人主页" />
-  <meta property="og:description" content="一个可以自己编辑、自己上传内容的个人主页模板。" />
-  <meta property="og:url" content="https://kyc006.github.io/" />
-  <meta property="og:image" content="assets/img/og-image.svg" />
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="你的名字 · 个人主页" />
-  <meta name="twitter:description" content="一个可以自己编辑、自己上传内容的个人主页模板。" />
-  <meta name="twitter:image" content="assets/img/og-image.svg" />
-
-  <!-- 图标与主题色 -->
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="assets/img/icon-192.svg" />
-  <link rel="manifest" href="site.webmanifest" />
-  <meta name="theme-color" content="#ffffff" />
 
-  <!-- 在页面绘制前恢复访客的明暗 / 配色选择，避免闪烁 -->
+  <!-- 在绘制前确定明暗，避免闪一下 -->
   <script>
     (function () {
-      var el = document.documentElement;
       try {
-        var saved = localStorage.getItem("theme");
-        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        el.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
-        var p = localStorage.getItem("palette");
-        if (["slate","forest","sunset","violet","rose","ocean","mono"].indexOf(p) > -1) el.setAttribute("data-palette", p);
-        var s = localStorage.getItem("style");
-        if (["soft","flat"].indexOf(s) > -1) el.setAttribute("data-style", s);
-      } catch (e) { /* 无痕模式 / 关闭存储时使用默认值 */ }
+        var mode = localStorage.getItem("kycTheme") || "auto";
+        var dark = mode === "dark" || (mode === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
     })();
   </script>
 
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v2.css" />
+  <!-- 中文衬线字体（加载失败时自动回退到系统宋体 / 雅黑） -->
+  <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin />
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" />
+
+  <link rel="stylesheet" href="css/journal.css?v=3" />
 </head>
 
 <body>
-  <a class="skip-link" href="#content">跳到正文</a>
+  <a class="skip-link" href="#timeline">跳到记录</a>
 
-  <!-- 顶部阅读进度条 -->
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#top" id="brand-home" aria-label="回到顶部">
+        <span class="brand__avatar" id="brand-avatar" aria-hidden="true">我</span>
+        <span class="brand__name" id="brand-name">我的小站</span>
+      </a>
 
-  <!-- 导航栏：由 main.js 根据 config.js 渲染 -->
-  <header id="navbar" class="navbar" aria-label="主导航"></header>
+      <div class="top-actions">
+        <button id="dirty-pill" class="dirty-pill" type="button" hidden title="打开设置并发布">
+          <span class="dirty-dot" aria-hidden="true"></span>有改动未发布
+        </button>
 
-  <!-- 右侧章节圆点 -->
-  <nav id="dot-rail" class="dot-rail" aria-label="章节导航" hidden></nav>
+        <button id="btn-write" class="btn btn--primary btn--write" type="button" title="写一条（快捷键 N）">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>写一条</span>
+        </button>
 
-  <!-- 首屏 + 所有区块 -->
-  <main id="content"></main>
+        <button id="btn-theme" class="icon-btn" type="button" aria-label="切换明暗" title="切换明暗"></button>
 
-  <!-- 页脚 -->
-  <footer id="site-footer" class="footer"></footer>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="设置" title="设置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-  <!-- 回到顶部 -->
-  <button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部" hidden></button>
+  <main class="page" id="top">
+    <!-- 线上有新版本时的提示 -->
+    <div id="remote-banner" class="banner banner--amber" hidden>
+      <span>线上版本有更新，这台设备上还留着你的本机草稿。</span>
+      <span class="spacer"></span>
+      <button id="btn-remote-ignore" class="linkbtn" type="button">先不管</button>
+      <button id="btn-remote-reload" class="linkbtn linkbtn--strong" type="button">载入线上版本</button>
+    </div>
 
-  <!-- 1) 内容配置，2) 本地草稿预览，3) 小挂件，4) 页面渲染与交互 -->
-  <script src="config.js"></script>
-  <script src="js/draft.js"></script>
-  <script src="js/widgets.js"></script>
-  <script src="js/main.js"></script>
+    <!-- 编辑模式提示 -->
+    <div id="edit-banner" class="edit-banner" hidden>
+      <span class="edit-banner__dot" aria-hidden="true"></span>
+      <span class="edit-banner__text">编辑模式 · 点名字或签名可以直接改 · 改动先存在这台设备</span>
+      <span class="spacer"></span>
+      <button id="btn-banner-publish" class="linkbtn linkbtn--strong" type="button" hidden>去发布</button>
+      <button id="btn-done-edit" class="linkbtn" type="button">完成</button>
+    </div>
+
+    <!-- 顶部：日期问候 + 站点名 / 签名 + 年度进度 -->
+    <section class="hero" aria-label="站点信息">
+      <div class="hero__kicker">
+        <span id="hero-date"></span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="hero-greet"></span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="hero-clock"></span>
+      </div>
+
+      <div class="hero__identity">
+        <button class="avatar-edit" id="avatar-btn" type="button" aria-label="更换头像" title="">
+          <span id="avatar-inner"></span>
+        </button>
+        <div class="hero__text">
+          <h1 class="hero__name" id="hero-name" spellcheck="false" data-placeholder="我的小站"></h1>
+          <p class="hero__tagline" id="hero-tagline" spellcheck="false" data-placeholder="写一句想对自己说的话…"></p>
+        </div>
+      </div>
+
+      <div class="year-progress">
+        <div class="year-progress__row">
+          <span id="year-label"></span>
+          <span id="hero-stats"></span>
+        </div>
+        <div class="year-progress__track" aria-hidden="true">
+          <div class="year-progress__fill" id="year-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 随手写 -->
+    <section id="composer-wrap" class="composer-wrap" hidden>
+      <form id="composer-form" class="composer" novalidate>
+        <div class="composer__head">
+          <div class="composer__titles">
+            <strong id="cp-title">写点什么</strong>
+            <span class="composer__prompt" id="cp-prompt"></span>
+          </div>
+          <button type="button" id="cp-cancel" class="linkbtn">收起</button>
+        </div>
+
+        <textarea id="cp-text" class="composer__text" rows="3" placeholder="此刻在想什么？随手写下来…" aria-label="记录内容"></textarea>
+
+        <div id="cp-media" class="cp-media" hidden></div>
+
+        <div class="composer__row">
+          <span class="mini-label">心情</span>
+          <div id="cp-moods" class="mood-row" role="group" aria-label="选择心情"></div>
+        </div>
+
+        <div class="composer__row composer__row--tags">
+          <span class="mini-label">标签</span>
+          <div class="tag-edit-row">
+            <div id="cp-tags" class="tag-row" role="group" aria-label="选择标签"></div>
+            <div class="tag-add">
+              <input id="cp-tag-input" type="text" maxlength="12" placeholder="自定义…" aria-label="自定义标签" autocomplete="off" />
+              <button type="button" id="cp-tag-add" aria-label="添加标签">＋</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer__foot">
+          <div class="composer__tools">
+            <label class="tool-btn">
+              <input id="cp-files" type="file" multiple hidden />
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              照片 / 文件
+            </label>
+            <label class="private-toggle" title="勾选后这条只保存在当前浏览器，永远不会上传">
+              <input id="cp-private" type="checkbox" />
+              <span>仅自己可见</span>
+            </label>
+          </div>
+
+          <div class="composer__submit">
+            <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+            <button type="submit" id="cp-submit" class="btn btn--primary">记下来</button>
+          </div>
+        </div>
+        <p class="composer__drop-hint">也可以把照片拖进来，或直接粘贴截图</p>
+      </form>
+    </section>
+
+    <!-- 搜索与标签筛选 -->
+    <section id="feed-tools" class="feed-tools" hidden aria-label="搜索和筛选">
+      <div class="feed-tools__top">
+        <div class="searchbox">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search-input" type="search" placeholder="搜一搜记录、标签或文件…（按 /）" aria-label="搜索记录" autocomplete="off" />
+          <button id="search-clear" type="button" hidden>清除</button>
+        </div>
+        <span id="feed-count" class="feed-count"></span>
+      </div>
+      <div id="tag-filters" class="tag-filters" role="group" aria-label="按标签筛选"></div>
+    </section>
+
+    <!-- 时间线 -->
+    <section id="timeline" class="timeline" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-foot">
+    <span>只在想写的时候，写一点。</span>
+    <span id="foot-year"></span>
+  </footer>
+
+  <!-- 隐藏选择器：头像 -->
+  <input id="avatar-picker" type="file" accept="image/*" hidden />
+
+  <!-- 设置弹窗 -->
+  <dialog id="settings-dialog" class="modal" aria-labelledby="settings-title">
+    <div class="modal__panel">
+      <header class="modal__head">
+        <div>
+          <span class="modal__eyebrow">设置</span>
+          <h2 id="settings-title">这里的一切都由你决定</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="关闭设置">×</button>
+      </header>
+
+      <div class="modal__body">
+        <section class="set-section">
+          <h3>发布到网页</h3>
+          <p class="set-desc">所有修改先保存在这台设备。点发布后，公开的记录和照片会更新到 GitHub Pages，大约 1 分钟后线上生效。</p>
+          <div id="publish-summary" class="publish-summary"></div>
+
+          <details id="gh-details" class="gh-details">
+            <summary>GitHub 发布配置</summary>
+            <div class="form-grid">
+              <label class="field">
+                <span>仓库所有者</span>
+                <input class="input" id="gh-owner" type="text" placeholder="例如 your-name" autocomplete="username" />
+              </label>
+              <label class="field">
+                <span>仓库名称</span>
+                <input class="input" id="gh-repo" type="text" placeholder="例如 your-name.github.io" />
+              </label>
+              <label class="field">
+                <span>分支</span>
+                <input class="input" id="gh-branch" type="text" placeholder="main" />
+              </label>
+              <label class="field field--wide">
+                <span>GitHub Token（Fine-grained PAT）</span>
+                <input class="input" id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="check field--wide">
+                <input id="gh-remember" type="checkbox" />
+                <span>在当前浏览器记住令牌 <small>公共电脑请不要勾选</small></span>
+              </label>
+            </div>
+            <details class="token-help">
+              <summary>怎么创建 Token？</summary>
+              <ol>
+                <li>GitHub 右上角头像 → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>。</li>
+                <li>Repository access 选择 <strong>Only select repositories</strong>，选中这个网站仓库。</li>
+                <li>Repository permissions → <strong>Contents</strong> 选择 <strong>Read and write</strong>。</li>
+                <li>生成后复制 <code>github_pat_...</code>，粘贴到上面。</li>
+              </ol>
+              <p>令牌只保存在你的浏览器里，用于直接调用 GitHub API，不会发送到别处。</p>
+            </details>
+          </details>
+
+          <div class="set-actions">
+            <button id="btn-publish" class="btn btn--primary" type="button">发布到网页</button>
+            <span id="publish-status" class="publish-status" role="status"></span>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h3>备份与恢复</h3>
+          <p class="set-desc">备份文件会带走所有记录（包括“仅自己可见”的）和上传的照片、文件，方便换设备或留底。</p>
+          <div class="set-actions set-actions--wrap">
+            <button id="btn-export" class="btn" type="button">导出备份</button>
+            <label class="btn">导入备份<input id="import-file" type="file" accept="application/json,.json" hidden /></label>
+            <button id="btn-reload" class="btn btn--danger-ghost" type="button">重新载入线上</button>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h3>外观</h3>
+          <div class="seg" id="theme-seg" role="group" aria-label="外观">
+            <button type="button" data-theme-choice="auto">跟随系统</button>
+            <button type="button" data-theme-choice="light">浅色</button>
+            <button type="button" data-theme-choice="dark">深色</button>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h3>关于隐私</h3>
+          <p class="set-desc">这是静态网页：<strong>发布出去的内容，知道网址的人都能看到</strong>。没发布的草稿、以及勾选“仅自己可见”的记录只保存在当前浏览器，不会上传。目前没有密码锁；需要的话可以再加一层密码加密。</p>
+          <div class="set-actions">
+            <button id="btn-exit-edit" class="btn btn--ghost" type="button">退出编辑模式</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 图片查看 -->
+  <dialog id="lightbox" class="lightbox" aria-label="查看图片">
+    <button class="lightbox__close" id="lightbox-close" type="button" aria-label="关闭">×</button>
+    <figure class="lightbox__figure">
+      <img id="lightbox-img" alt="" />
+      <figcaption id="lightbox-cap"></figcaption>
+    </figure>
+  </dialog>
+
+  <!-- 底部提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button id="toast-action" type="button" hidden></button>
+  </div>
+
+  <script src="js/journal.js?v=3"></script>
 </body>
 </html>
