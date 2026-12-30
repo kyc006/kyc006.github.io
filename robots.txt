@@ -1,0 +1,5 @@
+# 允许搜索引擎收录整个网站
+User-agent: *
+Allow: /
+
+Sitemap: https://kyc006.github.io/sitemap.xml
