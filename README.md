@@ -125,7 +125,7 @@
 │   └── editor.js           # 编辑器逻辑
 ├── assets/
 │   ├── img/                # 占位 SVG 与图标
-│   └── cv.pdf              # 模板自带的占位 PDF（未链接，可自行替换/删除）
+│   └── uploads/            # 在编辑器里上传的图片和文件（首次发布后自动生成）
 ├── .github/workflows/deploy.yml
 ├── LICENSE                 # MIT 许可（模板作者 Christian Wu）
 └── README.md
