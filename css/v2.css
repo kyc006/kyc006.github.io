@@ -1,0 +1,194 @@
+/* =====================================================================
+   25. 灵动升级：时间罗盘、今年进度、天气动态图标与卡片光斑
+   ===================================================================== */
+
+/* 卡片跟随鼠标的微光（纯装饰，不改变布局） */
+.glance::after,
+.widget::before,
+.widget-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 15%, transparent),
+    transparent 68%
+  );
+}
+.glance.has-pointer::after,
+.widget.has-pointer::before,
+.widget-progress.has-pointer::before { opacity: 1; }
+.glance > *,
+.widget > *,
+.widget-progress > * { position: relative; z-index: 1; }
+.glance::before { z-index: 2; }
+.glance {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.glance:hover {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+}
+.widget {
+  transition: transform 0.18s var(--ease), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.widget:hover {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+}
+.widget--note:hover { transform: translateY(-2px); }
+
+/* 在线状态小圆点：轻微呼吸 */
+.pill__dot--open { animation: dot-pulse 2.6s ease-out infinite; }
+@keyframes dot-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
+  70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* 今年进度条 */
+.widget-progress {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem 1.2rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.widget-progress__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.widget-progress__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-subtle));
+  overflow: hidden;
+}
+.widget-progress__fill {
+  position: relative;
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.9s var(--ease);
+  overflow: hidden;
+}
+.widget-progress__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.35) 42%, transparent 64%);
+  transform: translateX(-100%);
+  animation: progress-shine 3s ease-in-out infinite;
+}
+@keyframes progress-shine {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.widget-progress__note { margin-top: 0; }
+
+/* 此刻：24 小时时间罗盘 */
+.widget--clock .widget__time { font-size: clamp(1.4rem, 1.9vw, 1.65rem); }
+.widget__clock {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.1rem;
+}
+.dial {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  overflow: visible;
+}
+.dial__track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 14%, var(--border));
+  stroke-width: 6;
+}
+.dial__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 0.5s linear;
+}
+.dial__orb {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent));
+  transition: transform 0.5s linear;
+}
+.dial__icon {
+  font-size: 25px;
+  fill: var(--text);
+  transition: fill 0.3s ease;
+}
+.dial__icon.is-night { fill: var(--accent-2); }
+.widget__clock-main { min-width: 0; }
+.widget__date {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* 天气：动态小图标与湿度/风速 */
+.widget__emoji {
+  display: inline-block;
+  transform-origin: 50% 60%;
+  animation: emoji-float 4s ease-in-out infinite;
+}
+.widget__emoji.is-sun { animation-name: emoji-sun; }
+.widget__emoji.is-rain { animation-duration: 2.4s; }
+.widget__emoji.is-snow {
+  animation-name: emoji-snow;
+  animation-duration: 5s;
+}
+@keyframes emoji-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes emoji-sun {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.05); }
+}
+@keyframes emoji-snow {
+  0%, 100% { transform: translateY(-2px) rotate(-8deg); }
+  50% { transform: translateY(2px) rotate(8deg); }
+}
+.widget__weather-extra {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* 一句：切换时轻微翻入 */
+.widget--note.is-switching .widget__quote {
+  animation: quote-in 0.28s var(--ease);
+}
+@keyframes quote-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:root[data-style="flat"] .widget-progress { box-shadow: none; border-radius: 8px; }
+:root[data-style="flat"] .widget-progress__fill::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pill__dot--open,
+  .widget__emoji,
+  .widget-progress__fill::after,
+  .widget--note.is-switching .widget__quote { animation: none !important; }
+  .dial__ring, .dial__orb, .widget-progress__fill { transition: none; }
+}
